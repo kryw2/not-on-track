@@ -1,7 +1,7 @@
 'use strict';
 // The phone: join, draw your face, beg for your life, or (as judge) work the lever.
 
-const PKEY = 'lma-player';
+const PKEY = 'not-on-track-player';
 let ME = null; // { code, pid, token, name }
 let S = null;
 let conn = null;
@@ -75,7 +75,7 @@ function showHome(code, err = '') {
   S = null;
   $('#app').innerHTML = `<div class="home">
     <svg class="home-trolley" viewBox="-100 -150 205 156" aria-hidden="true"><g class="trolley-body"><g class="ink">${TROLLEY}</g></g></svg>
-    <div class="biglogo boil">Lever <span class="t">Me</span> Alone</div>
+    <div class="biglogo boil">Not <span class="t">on</span> Track</div>
     <p class="tag">The trolley problem party game</p>
     <label>Your name<input id="name" maxlength="14" autocomplete="nickname" placeholder="e.g. Kant Stop Me"></label>
     <label>Room code<input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD" value="${esc(code)}"></label>
@@ -85,7 +85,7 @@ function showHome(code, err = '') {
     <button class="btn" id="createBtn">Start a new game on this phone</button>
     <a class="hostlink" href="/host">Got a laptop or TV? Make it the big screen ${glyph('arrow')}</a>
   </div>`;
-  $('#name').value = localStorage.getItem('lma-name') || '';
+  $('#name').value = localStorage.getItem('not-on-track-name') || '';
   $('#code').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, ''); });
   $('#joinBtn').onclick = () => join($('#code').value, false);
   $('#createBtn').onclick = () => join('', true);
@@ -104,7 +104,7 @@ async function join(code, isNew) {
     const r = await api('/api/join', { code, name });
     ME = { code: r.code, pid: r.pid, token: r.token, name: r.name };
     save();
-    localStorage.setItem('lma-name', name);
+    localStorage.setItem('not-on-track-name', name);
     history.replaceState(null, '', `/?r=${r.code}`);
     ensureConn();
     showDraw();

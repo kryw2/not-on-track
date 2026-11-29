@@ -1,5 +1,5 @@
 'use strict';
-// Lever Me Alone: a trolley-problem party game. Zero dependencies: `node server.js`
+// Not on Track: a trolley-problem party game. Zero dependencies: `node server.js`
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -728,7 +728,7 @@ server.on('error', err => {
 
 server.on('listening', () => {
   const urls = lanUrls();
-  console.log('\n  🚋  LEVER ME ALONE is running!\n');
+  console.log('\n  🚋  NOT ON TRACK is running!\n');
   console.log(`  Big screen (TV / laptop):  http://localhost:${PORT}/host`);
   if (urls.length) {
     console.log(`  Phones on the same Wi-Fi:  ${urls[0]}`);

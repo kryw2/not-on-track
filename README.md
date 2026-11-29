@@ -1,4 +1,4 @@
-# Lever Me Alone 🚋
+# Not on Track
 
 A trolley-problem party game in a scribbly doodle style. Everyone plays on their phone; a laptop or TV can be the big screen.
 

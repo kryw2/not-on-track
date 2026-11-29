@@ -1,7 +1,7 @@
 'use strict';
 // The big screen: shows the lobby + QR code, the trolley scene, pleas, verdicts and scores.
 
-const HOSTKEY = 'lma-host';
+const HOSTKEY = 'not-on-track-host';
 let H = null; // { code, hostToken }
 let S = null;
 let joinURL = '';
@@ -112,7 +112,7 @@ function renderLobby(s) {
   lastPlayerCount = s.players.length;
   const html = `
     <div class="lobby-left">
-      <div class="biglogo boil">Lever <span class="t">Me</span> Alone</div>
+      <div class="biglogo boil">Not <span class="t">on</span> Track</div>
       <p class="tagline">One judge. Two tracks. Somebody's getting flattened.</p>
       ${HOW_TO}
       <div class="lobby-ctl">${settingsHTML(s)}

@@ -22,8 +22,8 @@ const GONE_MS = 10 * 60000; // disconnected longer than this = left the party, s
 const SURVIVE_POINTS = 100;
 const JUDGE_POINTS_PER_EVIL = 3; // judges score for being AMORAL: (100 - morality) x 3, up to 300 points
 
-// Secret roles: each game 1-2 random players get one (at least one a real person), shown only on their own phone.
-// A role only counts in rounds where you're not the judge. Bonuses stay secret until the final screen.
+// Secret roles: each round 0, 1 or 2 players (equally likely) get one, shown only on their own phone.
+// The judge never gets one. Roles are revealed and their bonuses added to the scores after each round.
 const ROLES = {
   saboteur: { title: 'Saboteur', text: 'You WANT your own track to get hit. +150 secret points every time it does. Beg convincingly... badly.' },
   martyr: { title: 'Martyr', text: 'Dying is glorious. +200 secret points every time you get flattened.' },
@@ -99,7 +99,7 @@ function newCode() {
 }
 
 function resetStats(p) {
-  Object.assign(p, { score: 0, deaths: 0, survived: 0, judged: 0, moralSum: 0, pleas: 0, flips: 0, delta: 0, role: null, rolePts: 0, roleLast: null });
+  Object.assign(p, { score: 0, deaths: 0, survived: 0, judged: 0, moralSum: 0, pleas: 0, flips: 0, delta: 0, role: null, rolePts: 0, roleLast: null, roleHist: [] });
 }
 
 class Room {
@@ -221,16 +221,13 @@ class Room {
     return out;
   }
 
-  dealRoles() {
-    this.list.forEach(p => { p.role = null; p.rolePts = 0; p.roleLast = null; });
+  // a fresh deal every round: 0, 1 or 2 roles (a third of the time each), never to the judge
+  dealRoles(judge, playing) {
+    this.list.forEach(p => { p.role = null; });
     if (!this.settings.roles) return;
-    // 1 or 2 roles a game, and the first always goes to a real person if there is one
-    const n = Math.min(1 + rand(2), this.list.length - 1);
+    const pool = shuffle(playing.filter(p => p !== judge));
     const roles = shuffle(Object.keys(ROLES));
-    const humans = shuffle(this.list.filter(p => !p.bot));
-    const first = humans[0] || shuffle(this.list)[0];
-    const rest = shuffle(this.list.filter(p => p !== first));
-    [first, ...rest].slice(0, n).forEach((p, i) => { p.role = roles[i]; });
+    pool.slice(0, rand(3)).forEach((p, i) => { p.role = roles[i]; });
   }
 
   scoreRoles() {
@@ -257,7 +254,11 @@ class Room {
         case 'saver': pts = Math.round((len - secs) * ROLE_PTS.saver); why = `The trolley went with ${Math.round(len - secs)}s to spare.`; break;
       }
       p.rolePts += pts;
+      p.score += pts;
+      p.delta += pts;
+      p.roleHist.push(ROLES[p.role].title);
       p.roleLast = { round: this.round, pts, why };
+      c.result.roles.push({ pid: p.id, role: p.role, title: ROLES[p.role].title, pts, why });
     }
   }
 
@@ -286,7 +287,6 @@ class Room {
     this.used.clear();
     this.final = null;
     this.ff = null;
-    this.dealRoles();
     if (this.settings.forfeit) {
       this.ff = { proposals: [], options: null, ballots: new Map(), result: null };
       return this.setPhase('propose', PHASE_MS.propose);
@@ -358,6 +358,7 @@ class Room {
     let b = others.slice(a.length);
     if (Math.random() < 0.5) [a, b] = [b, a];
     this.cur = { judge: judge.id, sc, teams: { a: a.map(p => p.id), b: b.map(p => p.id) }, lever: 'a', flips: 0, pleas: [], result: null, debateAt: 0, secret: {} };
+    this.dealRoles(judge, playing);
     for (const p of this.list) if (p.role === 'lobbyist') this.cur.secret[p.id] = { target: pick(['a', 'b']) };
     this.list.forEach(p => { p.delta = 0; });
     this.setPhase('judge', PHASE_MS.judge);
@@ -396,6 +397,7 @@ class Room {
     // only real judges count towards this server's tally, so bots don't skew it
     if (judge && !judge.bot) WorldStats.record(c.sc.id, hit === 'b');
     c.result = { hit, moral, pts, verdict: c.sc.verdict[hit], timedOut, pulled: hit === 'b', killed: c.teams[hit], saved: c.teams[safe], stats, crowd };
+    c.result.roles = [];
     this.scoreRoles();
     this.setPhase('reveal', PHASE_MS.reveal);
   }
@@ -403,8 +405,9 @@ class Room {
   finish() {
     this.clearTimers();
     // secret role bonuses are revealed and added on at the very end
-    const roles = this.list.filter(p => p.role).map(p => ({ pid: p.id, role: p.role, title: ROLES[p.role].title, text: ROLES[p.role].text, pts: p.rolePts }));
-    for (const p of this.list) if (p.role) { p.score += p.rolePts; p.rolePts = 0; }
+    // everyone who held a secret role this game, with their bonus total (already in their score)
+    const roles = this.list.filter(p => p.roleHist.length).map(p => ({ pid: p.id, title: [...new Set(p.roleHist)].join(', '), text: `Held a secret role in ${p.roleHist.length} round${p.roleHist.length === 1 ? '' : 's'}`, pts: p.rolePts }));
+    this.list.forEach(p => { p.role = null; });
     const ps = this.list.filter(p => p.judged + p.deaths + p.survived > 0);
     const ranking = ps.slice().sort((a, b) => b.score - a.score || a.deaths - b.deaths).map(p => p.id);
     const awards = [];

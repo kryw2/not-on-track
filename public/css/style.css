@@ -546,3 +546,8 @@ input:focus, textarea:focus { box-shadow: 0 0 0 4px #ffe066, 2px 3px 0 rgba(0, 0
 .award.secret { background: #2b2a33; color: #fff; }
 .award.secret .aw-ico { font-family: var(--title); font-size: 1.6rem; color: var(--judge); }
 .secret-tag { background: #2b2a33; color: var(--judge); border: 2px solid var(--ink); border-radius: var(--wobbly2); padding: 0 .45rem; font-size: .85rem; white-space: nowrap; }
+.roles-round { margin: .5rem 0; padding: .4rem .7rem; background: #2b2a33; color: #fff; border: 2.5px solid var(--ink); border-radius: var(--wobbly2); }
+.roles-round > b { color: var(--judge); }
+.roles-round div { margin-top: .2rem; }
+.roles-round .me { text-decoration: underline wavy var(--judge); }
+.d.secret { background: #2b2a33; color: var(--judge); border-radius: 6px; padding: 0 .3rem; }

@@ -1,0 +1,175 @@
+{
+ "source": "https://neal.fun/absurd-trolley-problems/",
+ "fetchedAt": "2026-11-29",
+ "note": "Vote totals from neal.fun's Absurd Trolley Problems, as its own page loads them. 'pull' = pulled the lever, 'nothing' = did nothing.",
+ "questions": {
+  "original": {
+   "title": "The Original",
+   "question": "Oh no! A trolley is heading towards 5 people. You can pull the lever to divert it to the other track, killing 1 person instead. What do you do?",
+   "pull": 15951413,
+   "nothing": 6108223
+  },
+  "four-guys": {
+   "title": "Four People",
+   "question": "Oh no! A trolley is heading towards 5 people. You can pull the lever to divert it to the other track, killing 4 people instead. What do you do?",
+   "pull": 14413322,
+   "nothing": 6714089
+  },
+  "life-savings": {
+   "title": "Life Savings",
+   "question": "Oh no! A trolley is heading towards 5 people. You can pull the lever to divert it to the other track, but then your life savings will be destroyed. What do you do?",
+   "pull": 11661081,
+   "nothing": 8822732
+  },
+  "you": {
+   "title": "You",
+   "question": "Oh no! A trolley is heading towards 5 people. You can pull the lever to divert it to the other track, sacrificing yourself instead. What do you do?",
+   "pull": 7403340,
+   "nothing": 12554003
+  },
+  "painting": {
+   "title": "Priceless Painting",
+   "question": "Oh no! A trolley is heading towards 5 people. You can pull the lever to divert it to the other track, but then the original copy of the Mona Lisa will be destroyed. What do you do?",
+   "pull": 14225793,
+   "nothing": 5118257
+  },
+  "bribes": {
+   "title": "Bribes",
+   "question": "Oh no! A trolley is heading towards a rich man. The rich man offers you $500,000 to pull the lever, which would divert the trolley and kill someone else. What do you do?",
+   "pull": 10570370,
+   "nothing": 8182722
+  },
+  "sentience": {
+   "title": "Levels of sentience",
+   "question": "Oh no! A trolley is heading towards 5 lobsters. You can pull the lever to divert it to the other track, running over a cat instead. What do you do?",
+   "pull": 2906911,
+   "nothing": 15302177
+  },
+  "sleeping": {
+   "title": "Sleeping",
+   "question": "Oh no! A trolley is heading towards 5 people who are sleeping and won't feel pain. You can pull the lever to divert it to the other track, running over someone who is wide awake instead. What do you do?",
+   "pull": 8557805,
+   "nothing": 8978215
+  },
+  "personal-choices": {
+   "title": "Personal choices",
+   "question": "Oh no! A trolley is heading towards 5 people who tied themselves to the track. You can pull the lever to divert it to the other track, killing 1 person who accidentally tripped onto the track instead. What do you do?",
+   "pull": 4149485,
+   "nothing": 12401000
+  },
+  "mercy": {
+   "title": "Mercy",
+   "question": "Oh no! A trolley is heading towards 5 people. The lever just speeds up the trolley, which might make it less painful. What do you do?",
+   "pull": 11173367,
+   "nothing": 4506569
+  },
+  "minor": {
+   "title": "Minor Inconvenience",
+   "question": "Oh no! A trolley is heading towards one guy. You can pull the lever to divert it to the other track, but then your Amazon package will be late. What do you do?",
+   "pull": 11683062,
+   "nothing": 3583447
+  },
+  "best-friend": {
+   "title": "Best Friend",
+   "question": "Oh no! A trolley is heading towards your best friend. You can pull the lever to divert it to the other track, killing 5 strangers instead. What do you do?",
+   "pull": 11208347,
+   "nothing": 3669274
+  },
+  "glasses": {
+   "title": "Can't see",
+   "question": "Oh no! A trolley is heading towards 5 people. You can pull the lever to divert it to the other track, killing 1 person instead. At least, that's what you think is happening. You forgot your glasses and can't see that well. What do you do?",
+   "pull": 8050748,
+   "nothing": 6478527
+  },
+  "cousins": {
+   "title": "Cousins",
+   "question": "Oh no! A trolley is heading towards one of your first cousins. You can pull the lever to divert it to the other track, killing 3 of your second cousins instead. What do you do?",
+   "pull": 6687757,
+   "nothing": 7290752
+  },
+  "age": {
+   "title": "Age",
+   "question": "Oh no! A trolley is heading towards 5 elderly people. You can pull the lever to divert it to the other track, running over a baby instead. What do you do?",
+   "pull": 3061161,
+   "nothing": 10467781
+  },
+  "clones": {
+   "title": "Clones",
+   "question": "Oh no! A trolley is barreling towards 5 identical clones of you. You can pull the lever to divert it to the other track, sacrificing yourself instead. What do you do?",
+   "pull": 1473823,
+   "nothing": 11732327
+  },
+  "mystery": {
+   "title": "Mystery Box",
+   "question": "Oh no! A trolley is heading towards a mystery box with a 50% chance of containing two people. You can pull the lever to divert it to the other track, hitting a mystery box with a 10% chance of 10 people instead. What do you do?",
+   "pull": 7552066,
+   "nothing": 5333071
+  },
+  "robots": {
+   "title": "I am Robot",
+   "question": "Oh no! A trolley is heading towards 5 sentient robots. You can pull the lever to divert it to the other track, killing 1 human instead. What do you do?",
+   "pull": 1779430,
+   "nothing": 10850140
+  },
+  "economic": {
+   "title": "Economic Damage",
+   "question": "Oh no! A trolley is heading towards 3 empty trolleys worth $900,000. You can pull the lever to divert it to the other track, hitting 1 empty trolley worth $300,000 instead. What do you do?",
+   "pull": 9431255,
+   "nothing": 2841385
+  },
+  "external": {
+   "title": "External costs",
+   "question": "Oh no! A trolley is releasing 100kg of C02 per year which will kill 5 people over 30 years. You can pull the lever to divert it to the other track, hitting a brick wall and decommissioning the trolley. What do you do?",
+   "pull": 7411745,
+   "nothing": 4572388
+  },
+  "reincarnation": {
+   "title": "Reincarnation",
+   "question": "Oh no! You're a reincarnated being who will eventually be reincarnated as every person in this classic trolley problem. What do you do?",
+   "pull": 5626393,
+   "nothing": 5978117
+  },
+  "harmless": {
+   "title": "Harmless Prank?",
+   "question": "Oh no! A trolley is heading towards nothing, but you kinda want to prank the trolley driver. What do you do?",
+   "pull": 7300209,
+   "nothing": 4013697
+  },
+  "citizen": {
+   "title": "Citizens",
+   "question": "Oh no! A trolley is heading towards a good citizen. You can pull the lever to divert it to the other track, running over someone who litters instead. What do you do?",
+   "pull": 9149629,
+   "nothing": 1969968
+  },
+  "eternity": {
+   "title": "Eternity",
+   "question": "Oh no! Due to a construction error, a trolley is stuck in an eternal loop. If you pull the lever the trolley will explode, and if you don't the trolley and its passengers will go in circles for eternity. What do you do?",
+   "pull": 6813907,
+   "nothing": 4128776
+  },
+  "enemy": {
+   "title": "Enemy",
+   "question": "Oh no! A trolley is heading towards your worst enemy. You can pull the lever to divert the trolley and save them, or you can do nothing and no one will ever know. What do you do?",
+   "pull": 5162326,
+   "nothing": 5569402
+  },
+  "lifespan": {
+   "title": "Lifespan",
+   "question": "Oh no! A trolley is heading towards a person and will lower their lifespan by 50 years. You can pull the lever to divert the trolley and lower the lifespan of 5 people by 10 years each instead. What do you do?",
+   "pull": 6241806,
+   "nothing": 3927842
+  },
+  "time-machine": {
+   "title": "Time Machine",
+   "question": "Oh no! A trolley is heading towards 5 people. You can pull the lever to divert it to the other track, sending the trolley into the future to kill 5 people 100 years from now. What do you do?",
+   "pull": 7193048,
+   "nothing": 2695026
+  },
+  "free-will": {
+   "title": "Free Will",
+   "question": "Oh no! A trolley problem is playing out before you. Do you actually have a choice in this situation? Or has everything been predetermined since the universe began?",
+   "pull": 6083992,
+   "nothing": 3379684
+  }
+ }
+}

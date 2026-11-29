@@ -6,6 +6,7 @@ const path = require('path');
 const os = require('os');
 const crypto = require('crypto');
 const SCENARIOS = require('./scenarios');
+const WorldStats = require('./world-stats');
 
 let PORT = Number(process.env.PORT) || 3000; // if busy (and PORT wasn't set), the next free port is used
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -319,7 +320,9 @@ class Room {
     if (judge) { judge.judged++; judge.moralSum += moral; judge.score += pts; judge.delta = pts; }
     for (const id of c.teams[hit]) { const p = this.players.get(id); if (p) { p.deaths++; p.delta = 0; } }
     for (const id of c.teams[safe]) { const p = this.players.get(id); if (p) { p.survived++; p.score += SURVIVE_POINTS; p.delta = SURVIVE_POINTS; } }
-    c.result = { hit, moral, pts, verdict: c.sc.verdict[hit], timedOut, pulled: hit === 'b', killed: c.teams[hit], saved: c.teams[safe] };
+    // only real judges count towards this server's tally, so bots don't skew it
+    if (judge && !judge.bot) WorldStats.record(c.sc.id, hit === 'b');
+    c.result = { hit, moral, pts, verdict: c.sc.verdict[hit], timedOut, pulled: hit === 'b', killed: c.teams[hit], saved: c.teams[safe], stats: WorldStats.statsFor(c.sc.id) };
     this.setPhase('reveal', PHASE_MS.reveal);
   }
 

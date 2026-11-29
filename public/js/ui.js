@@ -82,12 +82,47 @@ function verdictHTML(s, meId) {
     <p class="v-text">“${esc(r.verdict)}”</p>
     <div class="meter" style="--m:${r.moral}"><div class="meter-fill"></div><div class="meter-n">Morality ${r.moral}/100 · ${moralMood(r.moral)}</div></div>
     <div class="v-evil">${r.moral <= 30 ? 'Deliciously evil.' : r.moral >= 70 ? 'Disgustingly decent.' : 'Meh. Could have been eviller.'} ${esc(judge ? judge.name : 'The judge')} scores ${100 - r.moral} evil × 3.</div>
+    ${statsHTML(s, meId)}
     <div class="v-scores">
       ${judge ? pill(judge, 'judge', `+${r.pts} evil`) : ''}
       ${saved.map(p => pill(p, 'safe', '+100')).join('')}
       ${killed.map(p => pill(p, 'dead', glyph('skull'))).join('')}
     </div>
   </div>`;
+}
+
+// "How does that compare?": the real-world split (neal.fun) and this server's own judges.
+const bigNum = n => (n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(/\.0$/, '')} million` : n.toLocaleString('en-GB'));
+const pctOf = (n, total) => (total ? Math.round((100 * n) / total) : 0);
+function statsHTML(s, meId) {
+  const c = s.cur;
+  const r = c.result;
+  const st = r.stats;
+  if (!st) return '';
+  const isJudge = meId && meId === c.judge;
+  const choice = r.pulled ? 'pull' : 'nothing';
+  const did = r.pulled ? 'pulled the lever' : 'did nothing';
+  const rows = [];
+  const w = st.world;
+  if (w && w.pull + w.nothing > 0) {
+    const total = w.pull + w.nothing;
+    const same = pctOf(w[choice], total);
+    const pullPct = pctOf(w.pull, total);
+    const who = isJudge ? `You're with <b>${same}%</b>` : `The judge sided with <b>${same}%</b>`;
+    const q = w.close ? 'on neal.fun' : `on a similar neal.fun question (“${esc(w.title)}”)`;
+    rows.push(`<div class="w-row">
+      <div class="w-text">${who} of ${bigNum(total)} people ${q}, who also ${did}.${same < 30 ? ' A rare call!' : ''}</div>
+      <div class="w-bar ${choice}" style="--p:${pullPct}">
+        <span class="w-pull">${glyph('lever')} Pull ${pullPct}%</span><span class="w-nothing">Nothing ${100 - pullPct}%</span>
+      </div>
+    </div>`);
+  }
+  const l = st.local;
+  const lt = l.pull + l.nothing;
+  if (lt > 0) {
+    rows.push(`<div class="w-local">${lt === 1 ? 'First time a judge here has faced this one.' : `Judges here: <b>${l.pull} of ${lt}</b> pulled the lever, ${l.nothing} did nothing.`}</div>`);
+  }
+  return rows.length ? `<div class="world"><div class="w-kicker">How does that compare?</div>${rows.join('')}</div>` : '';
 }
 
 function roundDelta(s, p) {

@@ -519,3 +519,16 @@ input:focus, textarea:focus { box-shadow: 0 0 0 4px #ffe066, 2px 3px 0 rgba(0, 0
 @media (prefers-reduced-motion: reduce) {
   .wiggle, .ptile, .boil, .alert.danger, .scene-svg .flow, .scene-svg.debating .trolley-body { animation: none !important; }
 }
+
+/* "How does that compare?" real-world vote split on the verdict card */
+.world { margin-top: .6rem; padding-top: .5rem; border-top: 2px dashed var(--ink); }
+.w-kicker { font-family: var(--title); font-size: 1.1rem; }
+.w-text { font-size: 1.1rem; margin: .15rem 0 .3rem; }
+.w-bar { --p: 50; display: flex; height: 1.9rem; border: 3px solid var(--ink); border-radius: var(--wobbly2); overflow: hidden; font-family: var(--title); font-size: 1rem; line-height: 1.5rem; }
+.w-bar span { display: flex; align-items: center; justify-content: center; gap: .25em; white-space: nowrap; overflow: hidden; min-width: 0; opacity: .55; }
+.w-pull { width: calc(var(--p) * 1%); background: #a5d8ff; border-right: 3px solid var(--ink); }
+.w-nothing { flex: 1; background: #ffc9c9; }
+.w-bar.pull .w-pull, .w-bar.nothing .w-nothing { opacity: 1; }
+.w-bar .glyph, .w-bar svg { width: 1em; height: 1em; }
+.w-local { margin-top: .3rem; font-size: 1rem; color: var(--muted); }
+.pmid .w-text { font-size: 1rem; }

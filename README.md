@@ -49,10 +49,20 @@ s('my-id', 'Title',
 
 You can see every available doodle icon at `/gallery.html`.
 
+## How does that compare?
+
+After every round the verdict card shows how the judge's call stacks up:
+
+- **The real world.** For scenarios that match a question on [neal.fun's Absurd Trolley Problems](https://neal.fun/absurd-trolley-problems/), it shows that question's vote split and what share of people made the same call as the judge, e.g. "You're with 28% of 22.1 million people on neal.fun, who also did nothing. A rare call!". The numbers are a snapshot in `world-votes.json`, and the links between our scenarios and their questions are in `world-stats.js` (`MATCHES`). Where our version only resembles theirs, it says "a similar neal.fun question".
+- **This server's judges.** Every round judged by a real player (not a bot) is counted in `data/votes.json` (git-ignored), so it can say "Judges here: 3 of 5 pulled the lever". This works for every scenario, matched or not.
+
+To link another scenario, add a line to `MATCHES` in `world-stats.js`: `myScenarioId: { q: 'neal-question-id' }`, with `flip: true` if pulling the lever in ours is doing nothing in theirs, and `close: true` if it's basically the same question.
+
 ## Files
 
 - `server.js`: the game server (rooms, rounds, scoring, bots, live updates)
-- `scenarios.js`: the 42 dilemmas
+- `scenarios.js`: the 77 dilemmas
+- `world-stats.js`, `world-votes.json`: real-world vote splits from neal.fun and this server's own tally of judges
 - `public/host.html`, `public/js/host.js`: the big screen
 - `public/index.html`, `public/js/play.js`: the phone controller
 - `public/js/doodle.js`: all the doodle art and the animated trolley scene

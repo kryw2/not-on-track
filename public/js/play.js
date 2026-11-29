@@ -231,7 +231,7 @@ function onState(s) {
 
   const side = sideOf(s, me.id);
   const vip = s.vip === me.id;
-  setHTML($('#topbar'), `${headHTML(s, me, 34)}<span class="nm">${esc(me.name)}</span><span class="sc">${me.score} pts · ${glyph('skull')} ${me.deaths}</span><span class="code">${s.code}</span>`);
+  setHTML($('#topbar'), `${headHTML(s, me, 34)}<span class="nm">${esc(me.name)}</span><span class="sc">${me.score} pts · ${glyph('skull')} ${me.deaths}</span>${s.secret ? `<span class="secret-tag">Secret: ${esc(s.secret.title)} +${s.secret.pts}</span>` : ''}<span class="code">${s.code}</span>`);
   $('#pScene').classList.toggle('hidden', !['scenario', 'debate', 'reveal'].includes(s.phase));
   if (s.phase !== 'debate') { const f = $('#pFeed'); if (f.innerHTML) { f.innerHTML = ''; f.dataset.sig = ''; } }
 

@@ -80,7 +80,7 @@ function verdictHTML(s, meId) {
       <div class="v-what">${esc(judge ? judge.name : 'The judge')} ${action}, and the trolley flattened <b class="hit-${r.hit}">${esc(c.sc[r.hit].label)}</b>.</div>
     </div></div>
     <p class="v-text">“${esc(r.verdict)}”</p>
-    <div class="meter" style="--m:${r.moral}"><div class="meter-fill"></div><div class="meter-n">Morality ${r.moral}/100 · ${moralMood(r.moral)}</div></div>
+    <div class="meter" style="--m:${r.moral}"><div class="meter-fill"></div><div class="meter-n">Morality ${r.moral}/100 · ${r.crowd ? `${r.moral}% of neal.fun agreed` : moralMood(r.moral)}</div></div>
     <div class="v-evil">${r.moral <= 30 ? 'Deliciously evil.' : r.moral >= 70 ? 'Disgustingly decent.' : 'Meh. Could have been eviller.'} ${esc(judge ? judge.name : 'The judge')} scores ${100 - r.moral} evil × 3.</div>
     ${statsHTML(s, meId)}
     <div class="v-scores">
@@ -223,7 +223,7 @@ function settingsHTML(s) {
     <div class="set-row"><span>Debate time</span>${[30, 45, 60, 90, 120].map(v => chip('debate', v, `${v}s`)).join('')}</div>
     <div class="set-row"><span>Everyone judges</span>${[1, 2, 3].map(v => chip('turns', v, `${v}×`)).join('')}<small>≈ ${n * s.settings.turns} rounds</small></div>
     <div class="set-row"><span>Forfeit for the loser</span>${chip('forfeit', true, 'Yes')}${chip('forfeit', false, 'No')}<small>${s.settings.forfeit ? 'everyone suggests + votes first' : ''}</small></div>
-    <div class="set-row"><span>Secret roles</span>${chip('roles', true, 'Yes')}${chip('roles', false, 'No')}<small>${s.settings.roles ? '0 to 2 players get one' : ''}</small></div>
+    <div class="set-row"><span>Secret roles</span>${chip('roles', true, 'Yes')}${chip('roles', false, 'No')}<small>${s.settings.roles ? '1 or 2 players get one' : ''}</small></div>
   </div>`;
 }
 

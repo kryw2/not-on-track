@@ -545,3 +545,4 @@ input:focus, textarea:focus { box-shadow: 0 0 0 4px #ffe066, 2px 3px 0 rgba(0, 0
 .roles-reveal h3 { font-family: var(--title); margin: .2rem 0 .5rem; }
 .award.secret { background: #2b2a33; color: #fff; }
 .award.secret .aw-ico { font-family: var(--title); font-size: 1.6rem; color: var(--judge); }
+.secret-tag { background: #2b2a33; color: var(--judge); border: 2px solid var(--ink); border-radius: var(--wobbly2); padding: 0 .45rem; font-size: .85rem; white-space: nowrap; }

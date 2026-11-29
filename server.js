@@ -11,7 +11,7 @@ const WorldStats = require('./world-stats');
 let PORT = Number(process.env.PORT) || 3000; // if busy (and PORT wasn't set), the next free port is used
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
-const PHASE_MS = { propose: 75000, vote: 45000, forfeit: 14000, judge: 5500, scenario: 10000, reveal: 12500, scores: 9000 };
+const PHASE_MS = { propose: 75000, vote: 45000, forfeit: 14000, judge: 3500, scenario: 6000, reveal: 12500, scores: 9000 };
 const FORFEIT_MAX = 90;
 const DEBATE_CHOICES = [30, 45, 60, 90, 120];
 const MIN_PLAYERS = 3;

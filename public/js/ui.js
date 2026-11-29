@@ -11,7 +11,7 @@ const moralMood = m => (m >= 80 ? 'Saintly' : m >= 60 ? 'Pretty decent' : m >= 4
 function runRoulette(el, s, { size = 150, sound = false, onLand } = {}) {
   const pool = people(s, inRound(s));
   const judge = byId(s, s.cur.judge);
-  const SPIN = 2900;
+  const SPIN = 1800;
   el.innerHTML = `<div class="roulette">
     <div class="r-kicker">Round ${s.round} of ${s.totalRounds}</div>
     <div class="r-q">And the judge is...</div>

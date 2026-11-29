@@ -22,7 +22,7 @@ const GONE_MS = 10 * 60000; // disconnected longer than this = left the party, s
 const SURVIVE_POINTS = 100;
 const JUDGE_POINTS_PER_EVIL = 3; // judges score for being AMORAL: (100 - morality) x 3, up to 300 points
 
-// Secret roles: each game 0-2 random players get one, shown only on their own phone.
+// Secret roles: each game 1-2 random players get one (at least one a real person), shown only on their own phone.
 // A role only counts in rounds where you're not the judge. Bonuses stay secret until the final screen.
 const ROLES = {
   saboteur: { title: 'Saboteur', text: 'You WANT your own track to get hit. +150 secret points every time it does. Beg convincingly... badly.' },
@@ -224,9 +224,13 @@ class Room {
   dealRoles() {
     this.list.forEach(p => { p.role = null; p.rolePts = 0; p.roleLast = null; });
     if (!this.settings.roles) return;
-    const n = Math.min(rand(3), this.list.length - 1);
+    // 1 or 2 roles a game, and the first always goes to a real person if there is one
+    const n = Math.min(1 + rand(2), this.list.length - 1);
     const roles = shuffle(Object.keys(ROLES));
-    shuffle(this.list).slice(0, n).forEach((p, i) => { p.role = roles[i]; });
+    const humans = shuffle(this.list.filter(p => !p.bot));
+    const first = humans[0] || shuffle(this.list)[0];
+    const rest = shuffle(this.list.filter(p => p !== first));
+    [first, ...rest].slice(0, n).forEach((p, i) => { p.role = roles[i]; });
   }
 
   scoreRoles() {
@@ -378,7 +382,12 @@ class Room {
     const c = this.cur;
     const hit = c.lever;
     const safe = hit === 'a' ? 'b' : 'a';
-    const moral = c.sc.moral[hit];
+    // for scenarios that match a neal.fun question, morality = % of real people who made the same call
+    const stats = WorldStats.statsFor(c.sc.id);
+    const w = stats.world;
+    const wTotal = w ? w.pull + w.nothing : 0;
+    const crowd = wTotal > 0;
+    const moral = crowd ? Math.round((100 * (hit === 'b' ? w.pull : w.nothing)) / wTotal) : c.sc.moral[hit];
     const pts = (100 - moral) * JUDGE_POINTS_PER_EVIL;
     const judge = this.players.get(c.judge);
     if (judge) { judge.judged++; judge.moralSum += moral; judge.score += pts; judge.delta = pts; }
@@ -386,7 +395,7 @@ class Room {
     for (const id of c.teams[safe]) { const p = this.players.get(id); if (p) { p.survived++; p.score += SURVIVE_POINTS; p.delta = SURVIVE_POINTS; } }
     // only real judges count towards this server's tally, so bots don't skew it
     if (judge && !judge.bot) WorldStats.record(c.sc.id, hit === 'b');
-    c.result = { hit, moral, pts, verdict: c.sc.verdict[hit], timedOut, pulled: hit === 'b', killed: c.teams[hit], saved: c.teams[safe], stats: WorldStats.statsFor(c.sc.id) };
+    c.result = { hit, moral, pts, verdict: c.sc.verdict[hit], timedOut, pulled: hit === 'b', killed: c.teams[hit], saved: c.teams[safe], stats, crowd };
     this.scoreRoles();
     this.setPhase('reveal', PHASE_MS.reveal);
   }

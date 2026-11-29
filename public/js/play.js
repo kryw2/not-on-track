@@ -231,7 +231,7 @@ function onState(s) {
 
   const side = sideOf(s, me.id);
   const vip = s.vip === me.id;
-  setHTML($('#topbar'), `${headHTML(s, me, 34)}<span class="nm">${esc(me.name)}</span><span class="sc">${me.score} pts · ${glyph('skull')} ${me.deaths}</span>${s.secret ? `<span class="secret-tag">Secret: ${esc(s.secret.title)} +${s.secret.pts}</span>` : ''}<span class="code">${s.code}</span>`);
+  setHTML($('#topbar'), `${headHTML(s, me, 34)}<span class="nm">${esc(me.name)}</span><span class="sc">${me.score} pts · ${glyph('skull')} ${me.deaths}</span>${s.secret ? `<span class="secret-tag">Secret: ${esc(s.secret.title)}</span>` : ''}<span class="code">${s.code}</span>`);
   $('#pScene').classList.toggle('hidden', !['scenario', 'debate', 'reveal'].includes(s.phase));
   if (s.phase !== 'debate') { const f = $('#pFeed'); if (f.innerHTML) { f.innerHTML = ''; f.dataset.sig = ''; } }
 
@@ -407,9 +407,7 @@ function revealView(s, me, side, vip, entering) {
   if (side === 'judge') mine = `<div class="result"><span class="stamp gold">+${r.pts} evil points</span><p>Your morality: ${r.moral}/100 · ${moralMood(r.moral)}</p></div>`;
   else if (side && r.killed.includes(me.id)) mine = `<div class="result dead"><span class="stamp red">Squished</span><p>You were ${esc(c.sc[side].label)}. Rest in pieces.</p></div>`;
   else if (side) mine = '<div class="result safe"><span class="stamp green">You live! +100</span></div>';
-  const sr = s.secret && s.secret.last && s.secret.last.round === s.round ? s.secret.last : null;
-  const secretLine = sr ? `<div class="secret-card mini"><div class="sc-kicker">Secret ${esc(s.secret.title)}</div>${sr.pts ? `<b>+${sr.pts} secret points!</b> ` : ''}${esc(sr.why)}</div>` : '';
-  setHTML($('#pMid'), mine + secretLine + verdictHTML(s, me.id));
+  setHTML($('#pMid'), mine + verdictHTML(s, me.id));
   const tag = `${s.round}`;
   if (resultShown !== tag && wait > -3000) {
     resultShown = tag;

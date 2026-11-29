@@ -82,6 +82,7 @@ function verdictHTML(s, meId) {
     <p class="v-text">“${esc(r.verdict)}”</p>
     <div class="meter" style="--m:${r.moral}"><div class="meter-fill"></div><div class="meter-n">Morality ${r.moral}/100 · ${r.crowd ? `${r.moral}% of neal.fun agreed` : moralMood(r.moral)}</div></div>
     <div class="v-evil">${r.moral <= 30 ? 'Deliciously evil.' : r.moral >= 70 ? 'Disgustingly decent.' : 'Meh. Could have been eviller.'} ${esc(judge ? judge.name : 'The judge')} scores ${100 - r.moral} evil × 3.</div>
+    ${roundRolesHTML(s, meId)}
     ${statsHTML(s, meId)}
     <div class="v-scores">
       ${judge ? pill(judge, 'judge', `+${r.pts} evil`) : ''}
@@ -125,13 +126,26 @@ function statsHTML(s, meId) {
   return rows.length ? `<div class="world"><div class="w-kicker">How does that compare?</div>${rows.join('')}</div>` : '';
 }
 
+// Who had a secret role this round, revealed once the trolley has gone
+function roundRolesHTML(s, meId) {
+  const r = s.cur.result;
+  if (!r.roles) return '';
+  if (!r.roles.length) return '<div class="roles-round"><b>Secret roles this round:</b> nobody. Or did they? (They didn&#39;t.)</div>';
+  return `<div class="roles-round"><b>Secret roles revealed!</b>${r.roles.map(x => {
+    const p = byId(s, x.pid);
+    return p ? `<div class="${p.id === meId ? 'me' : ''}">${headHTML(s, p, 24)} ${esc(p.name)} was the <b>${esc(x.title)}</b>: ${x.pts ? `<b>+${x.pts}</b>` : 'no bonus'}. <small>${esc(x.why)}</small></div>` : '';
+  }).join('')}</div>`;
+}
+
 function roundDelta(s, p) {
   const r = s.cur && s.cur.result;
   if (!r) return '';
+  const sr = (r.roles || []).find(x => x.pid === p.id);
+  const bonus = sr && sr.pts ? ` <span class="d secret">+${sr.pts} ${esc(sr.title)}</span>` : '';
   if (s.cur.judge === p.id) return `<span class="d judge">+${r.pts} ${glyph('gavel')}</span>`;
-  if (r.killed.includes(p.id)) return `<span class="d dead">squished ${glyph('skull')}</span>`;
-  if (r.saved.includes(p.id)) return '<span class="d safe">+100</span>';
-  return '';
+  if (r.killed.includes(p.id)) return `<span class="d dead">squished ${glyph('skull')}${bonus}</span>`;
+  if (r.saved.includes(p.id)) return `<span class="d safe">+100${bonus}</span>`;
+  return bonus;
 }
 
 function rankedPlayers(s) {
@@ -178,7 +192,7 @@ function finalRolesHTML(s, meId) {
   if (!f.roles || !f.roles.length) return '<div class="roles-reveal"><h3>Secret roles</h3><p class="muted">Nobody had a secret role this game. Or did they? (They didn&#39;t.)</p></div>';
   return `<div class="roles-reveal"><h3>Secret roles revealed!</h3><div class="awards">${f.roles.map(r => {
     const p = byId(s, r.pid);
-    return p ? `<div class="award secret ${p.id === meId ? 'me' : ''}"><span class="aw-ico">?</span><div><b>${esc(p.name)} was the ${esc(r.title)}</b><div><small>${esc(r.text)}</small></div><div>${headHTML(s, p, 26)} <b>+${r.pts} secret points</b> (already in the final scores)</div></div></div>` : '';
+    return p ? `<div class="award secret ${p.id === meId ? 'me' : ''}"><span class="aw-ico">?</span><div><b>${esc(p.name)} was the ${esc(r.title)}</b><div><small>${esc(r.text)}</small></div><div>${headHTML(s, p, 26)} <b>+${r.pts} secret points</b> in total</div></div></div>` : '';
   }).join('')}</div></div>`;
 }
 
@@ -223,7 +237,7 @@ function settingsHTML(s) {
     <div class="set-row"><span>Debate time</span>${[30, 45, 60, 90, 120].map(v => chip('debate', v, `${v}s`)).join('')}</div>
     <div class="set-row"><span>Everyone judges</span>${[1, 2, 3].map(v => chip('turns', v, `${v}×`)).join('')}<small>≈ ${n * s.settings.turns} rounds</small></div>
     <div class="set-row"><span>Forfeit for the loser</span>${chip('forfeit', true, 'Yes')}${chip('forfeit', false, 'No')}<small>${s.settings.forfeit ? 'everyone suggests + votes first' : ''}</small></div>
-    <div class="set-row"><span>Secret roles</span>${chip('roles', true, 'Yes')}${chip('roles', false, 'No')}<small>${s.settings.roles ? '1 or 2 players get one' : ''}</small></div>
+    <div class="set-row"><span>Secret roles</span>${chip('roles', true, 'Yes')}${chip('roles', false, 'No')}<small>${s.settings.roles ? '0 to 2 players each round' : ''}</small></div>
   </div>`;
 }
 

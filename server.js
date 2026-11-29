@@ -182,6 +182,7 @@ class Room {
           ...(c.result ? { moral: c.sc.moral, verdict: c.sc.verdict } : {}),
         },
         pleas: c.pleas.slice(-30),
+        agents: c.agents || 0, // how many secret agents are in play (not who)
         result: c.result,
       },
       ff: this.ff && {
@@ -227,7 +228,9 @@ class Room {
     if (!this.settings.roles) return;
     const pool = shuffle(playing.filter(p => p !== judge));
     const roles = shuffle(Object.keys(ROLES));
-    pool.slice(0, rand(3)).forEach((p, i) => { p.role = roles[i]; });
+    const n = rand(3);
+    pool.slice(0, n).forEach((p, i) => { p.role = roles[i]; });
+    return Math.min(n, pool.length);
   }
 
   scoreRoles() {
@@ -258,7 +261,8 @@ class Room {
       p.delta += pts;
       p.roleHist.push(ROLES[p.role].title);
       p.roleLast = { round: this.round, pts, why };
-      c.result.roles.push({ pid: p.id, role: p.role, title: ROLES[p.role].title, pts, why });
+      if (r.killed.includes(p.id)) c.result.roles.push({ pid: p.id, role: p.role, title: ROLES[p.role].title, pts, why });
+      else c.result.hidden = (c.result.hidden || 0) + 1;
     }
   }
 
@@ -358,7 +362,7 @@ class Room {
     let b = others.slice(a.length);
     if (Math.random() < 0.5) [a, b] = [b, a];
     this.cur = { judge: judge.id, sc, teams: { a: a.map(p => p.id), b: b.map(p => p.id) }, lever: 'a', flips: 0, pleas: [], result: null, debateAt: 0, secret: {} };
-    this.dealRoles(judge, playing);
+    this.cur.agents = this.dealRoles(judge, playing) || 0;
     for (const p of this.list) if (p.role === 'lobbyist') this.cur.secret[p.id] = { target: pick(['a', 'b']) };
     this.list.forEach(p => { p.delta = 0; });
     this.setPhase('judge', PHASE_MS.judge);

@@ -280,7 +280,7 @@ function judgeView(s, me, vip, entering) {
 
 function roleHTML(s, side) {
   const c = s.cur;
-  if (side === 'judge') return `<div class="role judge">${glyph('gavel', 'big')}<b>You are the judge!</b>You score points for the LEAST moral choice, so be a monster. The Ethics Board will rate you.</div>`;
+  if (side === 'judge') return `<div class="role judge">${glyph('gavel', 'big')}<b>You are the judge!</b>You score points for the LEAST moral choice, so be a monster. The Ethics Board will rate you.${s.settings.roles ? `<br><b>${agentsText(c.agents)}.</b>` : ''}</div>`;
   if (side === 'a') return `<div class="role a">You're tied to <b>Track A: ${esc(c.sc.a.label)}</b>The trolley is heading straight for you. Convince the judge that pulling the lever is the evil choice!</div>`;
   if (side === 'b') return `<div class="role b">You're tied to <b>Track B: ${esc(c.sc.b.label)}</b>You're safe unless the judge pulls the lever. Convince them that doing nothing is the most evil option!</div>`;
   return "<div class=\"role\">You're watching this round. You'll be on the tracks next round!</div>";
@@ -407,7 +407,9 @@ function revealView(s, me, side, vip, entering) {
   if (side === 'judge') mine = `<div class="result"><span class="stamp gold">+${r.pts} evil points</span><p>Your morality: ${r.moral}/100 · ${moralMood(r.moral)}</p></div>`;
   else if (side && r.killed.includes(me.id)) mine = `<div class="result dead"><span class="stamp red">Squished</span><p>You were ${esc(c.sc[side].label)}. Rest in pieces.</p></div>`;
   else if (side) mine = '<div class="result safe"><span class="stamp green">You live! +100</span></div>';
-  setHTML($('#pMid'), mine + verdictHTML(s, me.id));
+  const sr = s.secret && s.secret.last && s.secret.last.round === s.round ? s.secret.last : null;
+  const secretLine = sr ? `<div class="secret-card mini"><div class="sc-kicker">Secret ${esc(s.secret.title)}</div>${sr.pts ? `<b>+${sr.pts} secret points!</b> ` : ''}${esc(sr.why)}</div>` : '';
+  setHTML($('#pMid'), mine + secretLine + verdictHTML(s, me.id));
   const tag = `${s.round}`;
   if (resultShown !== tag && wait > -3000) {
     resultShown = tag;

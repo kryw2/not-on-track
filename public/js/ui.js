@@ -60,6 +60,7 @@ function scenarioCardHTML(s, meId) {
   const judge = byId(s, c.judge);
   return `<div class="sc-card">
     <div class="sc-round">Round ${s.round} of ${s.totalRounds} · Judge ${esc(judge ? judge.name : '')}</div>
+    ${s.settings.roles ? `<div class="agents-line">${agentsText(c.agents)}</div>` : ''}
     <h1 class="sc-title wiggle">${esc(c.sc.title)}</h1>
     <p class="sc-intro">${esc(c.sc.intro)}</p>
     <div class="sides">${sideCardHTML(s, 'a', meId)}<div class="vs">VS</div>${sideCardHTML(s, 'b', meId)}</div>
@@ -126,12 +127,15 @@ function statsHTML(s, meId) {
   return rows.length ? `<div class="world"><div class="w-kicker">How does that compare?</div>${rows.join('')}</div>` : '';
 }
 
-// Who had a secret role this round, revealed once the trolley has gone
+const agentsText = n => (n ? `${n} secret agent${n === 1 ? ' is' : 's are'} hiding on the tracks this round` : 'No secret agents this round... apparently');
+
+// Secret agents are only unmasked if the trolley flattens them
 function roundRolesHTML(s, meId) {
   const r = s.cur.result;
   if (!r.roles) return '';
-  if (!r.roles.length) return '<div class="roles-round"><b>Secret roles this round:</b> nobody. Or did they? (They didn&#39;t.)</div>';
-  return `<div class="roles-round"><b>Secret roles revealed!</b>${r.roles.map(x => {
+  const hidden = r.hidden ? `<div>${r.hidden} secret agent${r.hidden === 1 ? '' : 's'} survived. Identity still secret.</div>` : '';
+  if (!r.roles.length) return s.cur.agents ? `<div class="roles-round"><b>Secret agents:</b> nobody was unmasked.${hidden}</div>` : '';
+  return `<div class="roles-round"><b>Secret agent flattened and unmasked!</b>${hidden}${r.roles.map(x => {
     const p = byId(s, x.pid);
     return p ? `<div class="${p.id === meId ? 'me' : ''}">${headHTML(s, p, 24)} ${esc(p.name)} was the <b>${esc(x.title)}</b>: ${x.pts ? `<b>+${x.pts}</b>` : 'no bonus'}. <small>${esc(x.why)}</small></div>` : '';
   }).join('')}</div>`;

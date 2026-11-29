@@ -551,3 +551,4 @@ input:focus, textarea:focus { box-shadow: 0 0 0 4px #ffe066, 2px 3px 0 rgba(0, 0
 .roles-round div { margin-top: .2rem; }
 .roles-round .me { text-decoration: underline wavy var(--judge); }
 .d.secret { background: #2b2a33; color: var(--judge); border-radius: 6px; padding: 0 .3rem; }
+.agents-line { font-family: var(--title); color: var(--red); margin: .2rem 0; }

@@ -258,7 +258,7 @@ function lobbyView(s, me, vip) {
   const invite = s.host ? '<p class="muted center">Look at the big screen!</p>'
     : `<div class="invite">${QR.svg(`${BASE}/?r=${s.code}`)}<div>Friends join by scanning this, or going to <b>${esc(BASE.replace(/^https?:\/\//, ''))}</b> and typing <b class="code">${s.code}</b></div></div>`;
   setHTML($('#pMid'), `<div class="lobby-p"><div class="players">${s.players.map(p => playerTileHTML(s, p, vip)).join('')}</div>${invite}</div>`);
-  ctl(`lobby:${vip}:${s.settings.debate}:${s.settings.turns}:${s.settings.forfeit}:${need}:${live}`, () => vip
+  ctl(`lobby:${vip}:${s.settings.debate}:${s.settings.turns}:${s.settings.forfeit}:${s.settings.roles}:${need}:${live}`, () => vip
     ? `${settingsHTML(s)}<div class="stack" style="margin-top:.7rem">
         <button class="btn primary big" id="startBtn" ${need ? 'disabled' : ''}>${need ? `Need ${plural(need, 'more player')}` : "Everyone's in. Start!"}</button>
         <button class="btn link" id="addBot">+ add a bot (for testing)</button><button class="btn link" id="redraw">${glyph('pencil')} Redraw my face</button></div>`
@@ -290,7 +290,7 @@ function scenarioView(s, me, side, vip) {
   const c = s.cur;
   setHTML($('#pTop'), `<div class="muted">Round ${s.round} of ${s.totalRounds}</div><h2>${esc(c.sc.title)}</h2><p class="intro">${esc(c.sc.intro)}</p>`);
   scene.build(s);
-  setHTML($('#pMid'), roleHTML(s, side));
+  setHTML($('#pMid'), roleHTML(s, side) + (side === 'judge' ? '' : secretCardHTML(s)));
   ctl(`scenario:${s.round}:${vip}`, () => (vip ? skipHTML('Skip to the debate') : ''));
 }
 
@@ -308,7 +308,7 @@ function debateView(s, me, side, entering) {
   else if (side && c.lever === side) alert = `<div class="alert danger"><span class="t" data-t></span><span>${glyph('alarm')} THE TROLLEY IS COMING FOR YOU!</span></div>`;
   else if (side) alert = `<div class="alert safe"><span class="t" data-t></span><span>${glyph('phew')} It's heading for the other track... for now</span></div>`;
   else alert = '<div class="alert"><span class="t" data-t></span><span>You\'re watching this one</span></div>';
-  setHTML($('#pMid'), alert);
+  setHTML($('#pMid'), alert + (side === 'judge' ? '' : secretDebateHTML(s)));
   $$('[data-t]').forEach(el => { el.textContent = secsLeft(s); });
   ctl(`debate:${s.round}:${side}`, () => {
     if (side === 'judge') {
@@ -324,6 +324,24 @@ function debateView(s, me, side, entering) {
   });
   if (side === 'judge') updateJudgeCtl();
   renderFeed($('#pFeed'), s, 6, seenPleas);
+}
+
+// what your secret role needs during the debate
+function secretDebateHTML(s) {
+  const r = s.secret;
+  if (!r) return '';
+  const c = s.cur;
+  let extra = '';
+  if (r.role === 'lobbyist' && r.target) extra = `This round you're paid to get <b>${esc(c.sc[r.target].label)}</b> hit.`;
+  if (r.role === 'predictor') {
+    const b = side => `<button class="btn ${r.guess === side ? 'primary' : ''}" type="button" data-guess="${side}">${esc(c.sc[side].label)}</button>`;
+    extra = `Which track will the judge hit?<div class="ballot-btns">${b('a')}${b('b')}</div>${r.guess ? '<small>Guess locked in. You can change it.</small>' : ''}`;
+  }
+  if (r.role === 'waster') extra = 'Keep them talking! Every second is points.';
+  if (r.role === 'saver') extra = 'Rush the judge! Every second left is points.';
+  if (r.role === 'saboteur') extra = 'You want YOUR track hit. Act natural.';
+  if (r.role === 'martyr') extra = 'Get yourself flattened.';
+  return `<div class="secret-card mini"><div class="sc-kicker">Secret ${esc(r.title)}</div>${extra}</div>`;
 }
 
 function updateJudgeCtl() {
@@ -389,7 +407,9 @@ function revealView(s, me, side, vip, entering) {
   if (side === 'judge') mine = `<div class="result"><span class="stamp gold">+${r.pts} evil points</span><p>Your morality: ${r.moral}/100 · ${moralMood(r.moral)}</p></div>`;
   else if (side && r.killed.includes(me.id)) mine = `<div class="result dead"><span class="stamp red">Squished</span><p>You were ${esc(c.sc[side].label)}. Rest in pieces.</p></div>`;
   else if (side) mine = '<div class="result safe"><span class="stamp green">You live! +100</span></div>';
-  setHTML($('#pMid'), mine + verdictHTML(s, me.id));
+  const sr = s.secret && s.secret.last && s.secret.last.round === s.round ? s.secret.last : null;
+  const secretLine = sr ? `<div class="secret-card mini"><div class="sc-kicker">Secret ${esc(s.secret.title)}</div>${sr.pts ? `<b>+${sr.pts} secret points!</b> ` : ''}${esc(sr.why)}</div>` : '';
+  setHTML($('#pMid'), mine + secretLine + verdictHTML(s, me.id));
   const tag = `${s.round}`;
   if (resultShown !== tag && wait > -3000) {
     resultShown = tag;
@@ -534,6 +554,7 @@ document.addEventListener('click', e => {
   else if (b.classList.contains('idea')) { const t = $('#ffIn'); if (t) { t.value = b.textContent; t.focus(); } }
   else if (b.dataset.kick) actToast('kick', { id: b.dataset.kick });
   else if (b.classList.contains('qp')) sendPlea(b.textContent);
+  else if (b.dataset.guess) { if (S && S.secret) S.secret.guess = b.dataset.guess; if (S) onState(S); actToast('guess', { side: b.dataset.guess }); }
   else if (b.id === 'startBtn') { SFX.unlock(); actToast('start'); }
   else if (b.id === 'addBot') actToast('addbot');
   else if (b.id === 'redraw') showDraw();

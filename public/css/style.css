@@ -532,3 +532,16 @@ input:focus, textarea:focus { box-shadow: 0 0 0 4px #ffe066, 2px 3px 0 rgba(0, 0
 .w-bar .glyph, .w-bar svg { width: 1em; height: 1em; }
 .w-local { margin-top: .3rem; font-size: 1rem; color: var(--muted); }
 .pmid .w-text { font-size: 1rem; }
+
+/* secret roles */
+.secret-card { margin: .6rem auto 0; max-width: 520px; background: #2b2a33; color: #fff; border: 3px solid var(--ink); border-radius: var(--wobbly2); padding: .6rem .9rem; box-shadow: 3px 4px 0 var(--ink); transform: rotate(.6deg); text-align: center; }
+.secret-card b { font-family: var(--title); font-size: 1.2rem; display: block; }
+.secret-card.mini b { display: inline; font-size: 1.05rem; }
+.secret-card .muted, .secret-card small { color: #cfc8ba; display: block; }
+.secret-card .sc-kicker { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--judge); }
+.secret-card .ballot-btns { display: flex; gap: .5rem; justify-content: center; margin-top: .4rem; }
+.secret-card .ballot-btns .btn { flex: 1; color: var(--ink); }
+.roles-reveal { margin: .8rem auto; max-width: 1000px; text-align: center; }
+.roles-reveal h3 { font-family: var(--title); margin: .2rem 0 .5rem; }
+.award.secret { background: #2b2a33; color: #fff; }
+.award.secret .aw-ico { font-family: var(--title); font-size: 1.6rem; color: var(--judge); }

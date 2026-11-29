@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lever Me Alone · Big Screen</title>
+  <link rel="icon" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Permanent+Marker&family=Rock+Salt&display=swap">
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="host-body">
+  <div id="host">
+    <div id="splash" class="splash">
+      <div>
+        <div class="biglogo boil">Lever <span class="t">Me</span> Alone</div>
+        <p>The trolley problem party game. Put this screen where everyone can see it.</p>
+        <div class="btns" id="splashBtns"></div>
+        <p class="muted" id="splashNote"></p>
+      </div>
+    </div>
+    <header class="hbar hidden" id="hbar">
+      <div class="hlogo">Lever Me Alone</div>
+      <div class="hround" id="hRound"></div>
+      <div class="hjoin" id="hJoin"></div>
+      <div class="hctl">
+        <button id="skipBtn" class="iconbtn hidden" title="Skip ahead"></button>
+        <button id="endBtn" class="iconbtn hidden" title="End the game now"></button>
+        <button id="voiceBtn" class="iconbtn" title="Narrator on/off"></button>
+        <button id="muteBtn" class="iconbtn" title="Sound on/off"></button>
+      </div>
+    </header>
+    <main id="hLobby" class="hlobby hidden"></main>
+    <main id="hStage" class="hstage hidden">
+      <div class="stage-main">
+        <div class="stage-title" id="hTitle"></div>
+        <div id="hScene" class="scene"></div>
+      </div>
+      <aside class="stage-side">
+        <div id="hTimer" class="timer"></div>
+        <div id="hStatus" class="status"></div>
+        <div id="hFeed" class="feed"></div>
+      </aside>
+    </main>
+    <div id="hOverlay" class="overlay hidden"></div>
+  </div>
+  <script src="/js/common.js"></script>
+  <script src="/js/doodle.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/host.js"></script>
+</body>
+</html>

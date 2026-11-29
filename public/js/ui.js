@@ -162,12 +162,31 @@ function finalHTML(s, meId) {
     <p class="final-sub">Fewest deaths + the most monstrous judging = the dirtiest conscience in the room.</p>
     <div class="podium">${place(ranked[1], 2)}${place(ranked[0], 1)}${place(ranked[2], 3)}</div>
     ${finalForfeitHTML(s, meId)}
+    ${finalRolesHTML(s, meId)}
     <div class="awards">${f.awards.map(a => {
       const p = byId(s, a.pid);
       return p ? `<div class="award"><span class="aw-ico">${glyph(AWARD_ICON[a.icon] || 'crown')}</span><div><b>${esc(a.title)}</b><div>${headHTML(s, p, 26)} ${esc(p.name)} · <small>${esc(a.text)}</small></div></div></div>` : '';
     }).join('')}</div>
     ${ranked.length > 3 ? `<ol class="final-list" start="4">${ranked.slice(3).map(p => `<li class="${p.id === meId ? 'me' : ''}">${headHTML(s, p, 30)} ${esc(p.name)} <span>${p.score} pts · ${glyph('skull')} ${p.deaths}</span></li>`).join('')}</ol>` : ''}
   </div>`;
+}
+
+// The secret roles reveal on the final screen
+function finalRolesHTML(s, meId) {
+  const f = s.final;
+  if (!f.rolesOn) return '';
+  if (!f.roles || !f.roles.length) return '<div class="roles-reveal"><h3>Secret roles</h3><p class="muted">Nobody had a secret role this game. Or did they? (They didn&#39;t.)</p></div>';
+  return `<div class="roles-reveal"><h3>Secret roles revealed!</h3><div class="awards">${f.roles.map(r => {
+    const p = byId(s, r.pid);
+    return p ? `<div class="award secret ${p.id === meId ? 'me' : ''}"><span class="aw-ico">?</span><div><b>${esc(p.name)} was the ${esc(r.title)}</b><div><small>${esc(r.text)}</small></div><div>${headHTML(s, p, 26)} <b>+${r.pts} secret points</b> (already in the final scores)</div></div></div>` : '';
+  }).join('')}</div></div>`;
+}
+
+// The private role card on your own phone
+function secretCardHTML(s) {
+  const r = s.secret;
+  if (!r) return '';
+  return `<div class="secret-card"><div class="sc-kicker">Top secret · only you can see this</div><b>You are the ${esc(r.title)}</b><p>${esc(r.text)}</p><div class="muted">Secret points so far: ${r.pts}</div></div>`;
 }
 
 function pleaHTML(s, pl, fresh) {
@@ -204,6 +223,7 @@ function settingsHTML(s) {
     <div class="set-row"><span>Debate time</span>${[30, 45, 60, 90, 120].map(v => chip('debate', v, `${v}s`)).join('')}</div>
     <div class="set-row"><span>Everyone judges</span>${[1, 2, 3].map(v => chip('turns', v, `${v}×`)).join('')}<small>≈ ${n * s.settings.turns} rounds</small></div>
     <div class="set-row"><span>Forfeit for the loser</span>${chip('forfeit', true, 'Yes')}${chip('forfeit', false, 'No')}<small>${s.settings.forfeit ? 'everyone suggests + votes first' : ''}</small></div>
+    <div class="set-row"><span>Secret roles</span>${chip('roles', true, 'Yes')}${chip('roles', false, 'No')}<small>${s.settings.roles ? '0 to 2 players get one' : ''}</small></div>
   </div>`;
 }
 

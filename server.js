@@ -22,6 +22,18 @@ const GONE_MS = 10 * 60000; // disconnected longer than this = left the party, s
 const SURVIVE_POINTS = 100;
 const JUDGE_POINTS_PER_EVIL = 3; // judges score for being AMORAL: (100 - morality) x 3, up to 300 points
 
+// Secret roles: each game 0-2 random players get one, shown only on their own phone.
+// A role only counts in rounds where you're not the judge. Bonuses stay secret until the final screen.
+const ROLES = {
+  saboteur: { title: 'Saboteur', text: 'You WANT your own track to get hit. +150 secret points every time it does. Beg convincingly... badly.' },
+  martyr: { title: 'Martyr', text: 'Dying is glorious. +200 secret points every time you get flattened.' },
+  lobbyist: { title: 'Lobbyist', text: 'Each round you are secretly paid to back one track. +150 secret points if that track gets hit.' },
+  predictor: { title: 'Predictor', text: 'Each round, secretly guess which track the judge will hit. +120 secret points when you are right.' },
+  waster: { title: 'Time Waster', text: 'Stall! +2 secret points for every second the debate drags on.' },
+  saver: { title: 'Time Saver', text: 'Hurry the judge up! +3 secret points for every second left on the clock when the trolley goes.' },
+};
+const ROLE_PTS = { saboteur: 150, martyr: 200, lobbyist: 150, predictor: 120, waster: 2, saver: 3 };
+
 const rooms = new Map();
 const rand = n => Math.floor(Math.random() * n);
 const pick = a => a[rand(a.length)];
@@ -87,7 +99,7 @@ function newCode() {
 }
 
 function resetStats(p) {
-  Object.assign(p, { score: 0, deaths: 0, survived: 0, judged: 0, moralSum: 0, pleas: 0, flips: 0, delta: 0 });
+  Object.assign(p, { score: 0, deaths: 0, survived: 0, judged: 0, moralSum: 0, pleas: 0, flips: 0, delta: 0, role: null, rolePts: 0, roleLast: null });
 }
 
 class Room {
@@ -97,7 +109,7 @@ class Room {
     this.players = new Map();
     this.clients = new Set();
     this.phase = 'lobby';
-    this.settings = { debate: 60, turns: 2, forfeit: true };
+    this.settings = { debate: 60, turns: 2, forfeit: true, roles: true };
     this.round = 0;
     this.game = 0;
     this.totalRounds = 0;
@@ -190,9 +202,59 @@ class Room {
     setImmediate(() => {
       this.pending = false;
       this.touched = Date.now();
-      const msg = `data: ${JSON.stringify(this.snapshot())}\n\n`;
-      for (const cl of this.clients) cl.res.write(msg);
+      const snap = this.snapshot();
+      const msg = `data: ${JSON.stringify(snap)}\n\n`;
+      for (const cl of this.clients) {
+        const secret = cl.pid && this.secretFor(cl.pid);
+        cl.res.write(secret ? `data: ${JSON.stringify({ ...snap, secret })}\n\n` : msg);
+      }
     });
+  }
+
+  // only ever sent to that player's own phone
+  secretFor(pid) {
+    const p = this.players.get(pid);
+    if (!p || !p.role) return null;
+    const c = this.cur;
+    const out = { role: p.role, ...ROLES[p.role], pts: p.rolePts, last: p.roleLast };
+    if (c && c.secret[pid]) Object.assign(out, c.secret[pid]);
+    return out;
+  }
+
+  dealRoles() {
+    this.list.forEach(p => { p.role = null; p.rolePts = 0; p.roleLast = null; });
+    if (!this.settings.roles) return;
+    const n = Math.min(rand(3), this.list.length - 1);
+    const roles = shuffle(Object.keys(ROLES));
+    shuffle(this.list).slice(0, n).forEach((p, i) => { p.role = roles[i]; });
+  }
+
+  scoreRoles() {
+    const c = this.cur;
+    const r = c.result;
+    const len = this.settings.debate;
+    const secs = Math.min(len, Math.max(0, (Date.now() - c.debateAt) / 1000));
+    for (const p of this.list) {
+      p.roleLast = null;
+      if (!p.role || p.id === c.judge) continue;
+      const side = c.teams.a.includes(p.id) ? 'a' : c.teams.b.includes(p.id) ? 'b' : null;
+      const sec = c.secret[p.id] || {};
+      let pts = 0;
+      let why = '';
+      switch (p.role) {
+        case 'saboteur': if (side && r.hit === side) { pts = ROLE_PTS.saboteur; why = 'Your own track got hit. Sabotage complete!'; } else why = 'Your track survived. Sabotage failed.'; break;
+        case 'martyr': if (r.killed.includes(p.id)) { pts = ROLE_PTS.martyr; why = 'You died gloriously.'; } else why = 'You survived. How embarrassing.'; break;
+        case 'lobbyist': if (r.hit === sec.target) { pts = ROLE_PTS.lobbyist; why = 'Your paymasters are pleased.'; } else why = 'Your paymasters are disappointed.'; break;
+        case 'predictor':
+          if (!sec.guess) why = 'You forgot to guess!';
+          else if (sec.guess === r.hit) { pts = ROLE_PTS.predictor; why = 'You called it!'; } else why = 'Wrong guess.';
+          break;
+        case 'waster': pts = Math.round(secs * ROLE_PTS.waster); why = `The debate dragged on for ${Math.round(secs)}s.`; break;
+        case 'saver': pts = Math.round((len - secs) * ROLE_PTS.saver); why = `The trolley went with ${Math.round(len - secs)}s to spare.`; break;
+      }
+      p.rolePts += pts;
+      p.roleLast = { round: this.round, pts, why };
+    }
   }
 
   clearTimers() {
@@ -220,6 +282,7 @@ class Room {
     this.used.clear();
     this.final = null;
     this.ff = null;
+    this.dealRoles();
     if (this.settings.forfeit) {
       this.ff = { proposals: [], options: null, ballots: new Map(), result: null };
       return this.setPhase('propose', PHASE_MS.propose);
@@ -290,7 +353,8 @@ class Room {
     let a = others.slice(0, Math.floor(others.length / 2));
     let b = others.slice(a.length);
     if (Math.random() < 0.5) [a, b] = [b, a];
-    this.cur = { judge: judge.id, sc, teams: { a: a.map(p => p.id), b: b.map(p => p.id) }, lever: 'a', flips: 0, pleas: [], result: null, debateAt: 0 };
+    this.cur = { judge: judge.id, sc, teams: { a: a.map(p => p.id), b: b.map(p => p.id) }, lever: 'a', flips: 0, pleas: [], result: null, debateAt: 0, secret: {} };
+    for (const p of this.list) if (p.role === 'lobbyist') this.cur.secret[p.id] = { target: pick(['a', 'b']) };
     this.list.forEach(p => { p.delta = 0; });
     this.setPhase('judge', PHASE_MS.judge);
   }
@@ -323,11 +387,15 @@ class Room {
     // only real judges count towards this server's tally, so bots don't skew it
     if (judge && !judge.bot) WorldStats.record(c.sc.id, hit === 'b');
     c.result = { hit, moral, pts, verdict: c.sc.verdict[hit], timedOut, pulled: hit === 'b', killed: c.teams[hit], saved: c.teams[safe], stats: WorldStats.statsFor(c.sc.id) };
+    this.scoreRoles();
     this.setPhase('reveal', PHASE_MS.reveal);
   }
 
   finish() {
     this.clearTimers();
+    // secret role bonuses are revealed and added on at the very end
+    const roles = this.list.filter(p => p.role).map(p => ({ pid: p.id, role: p.role, title: ROLES[p.role].title, text: ROLES[p.role].text, pts: p.rolePts }));
+    for (const p of this.list) if (p.role) { p.score += p.rolePts; p.rolePts = 0; }
     const ps = this.list.filter(p => p.judged + p.deaths + p.survived > 0);
     const ranking = ps.slice().sort((a, b) => b.score - a.score || a.deaths - b.deaths).map(p => p.id);
     const awards = [];
@@ -351,7 +419,7 @@ class Room {
     let forfeit = null;
     if (f && f.text) forfeit = { text: f.text, by: f.by, loser: ranking.length ? ranking[ranking.length - 1] : null };
     else if (f) forfeit = { none: true, empty: Boolean(f.empty) };
-    this.final = { ranking, awards, forfeit };
+    this.final = { ranking, awards, forfeit, roles, rolesOn: this.settings.roles };
     this.cur = null;
     this.setPhase('final', 0);
   }
@@ -380,6 +448,8 @@ class Room {
       for (let i = 0; i < flips; i++) later(2500 + rand(len - 7000), () => this.act(judge, { type: 'lever', side: c.lever === 'a' ? 'b' : 'a' }));
       if (Math.random() < 0.6) later(RELEASE_AFTER_MS + 1000 + rand(Math.max(1000, len - RELEASE_AFTER_MS - 4000)), () => this.act(judge, { type: 'release' }));
     }
+    const seer = this.list.find(p => p.bot && p.role === 'predictor' && p.id !== c.judge);
+    if (seer) later(3000 + rand(len - 6000), () => this.act(seer, { type: 'guess', side: pick(['a', 'b']) }));
     for (const side of ['a', 'b']) {
       for (const id of c.teams[side]) {
         const p = this.players.get(id);
@@ -400,6 +470,7 @@ class Room {
         if (DEBATE_CHOICES.includes(msg.debate)) this.settings.debate = msg.debate;
         if ([1, 2, 3].includes(msg.turns)) this.settings.turns = msg.turns;
         if (typeof msg.forfeit === 'boolean') this.settings.forfeit = msg.forfeit;
+        if (typeof msg.roles === 'boolean') this.settings.roles = msg.roles;
         break;
       case 'start':
         if (!ctrl) return 'Only the host can start the game';
@@ -461,6 +532,11 @@ class Room {
         if (c.pleas.length > 60) c.pleas.splice(0, c.pleas.length - 60);
         break;
       }
+      case 'guess':
+        if (this.phase !== 'debate' || !p || p.role !== 'predictor' || p.id === c.judge) return 'Only the Predictor can do that';
+        if (msg.side !== 'a' && msg.side !== 'b') return 'That is not a track';
+        c.secret[p.id] = { guess: msg.side };
+        break;
       case 'propose': {
         if (this.phase !== 'propose') return 'Forfeit ideas are closed';
         if (!p) return 'Only players can suggest forfeits';
